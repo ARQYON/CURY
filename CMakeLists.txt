@@ -26,6 +26,11 @@ include(CTest)
 # Compiler module
 add_subdirectory(compiler)
 
+# Automated compiler tests
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
 # Build information
 message(STATUS "----------------------------------------")
 message(STATUS "Cury Programming Language")
