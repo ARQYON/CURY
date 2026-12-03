@@ -1,0 +1,56 @@
+# Build directories
+/build/
+/out/
+/dist/
+/bin/
+/cmake-build-*/
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+
+# Compiled binaries
+*.exe
+*.dll
+*.so
+*.dylib
+*.lib
+*.a
+*.o
+*.obj
+*.pdb
+*.ilk
+
+# Debug and profiling
+*.dmp
+*.profraw
+*.profdata
+*.gcda
+*.gcno
+
+# IDE configuration
+.vs/
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+*.swp
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Future Cury build cache
+.cury-cache/
