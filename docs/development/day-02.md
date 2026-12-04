@@ -110,3 +110,39 @@ Record actual debug and release test results.
 ### Validation
 
 Record actual debug and release test results.
+
+
+## Milestone 10 - Compiler CLI Integration
+
+### Implementation
+
+- Integrated the lexer into the compiler driver.
+- Added the --tokens command.
+- Implemented escaped lexeme display.
+- Added source position output.
+- Added lexical error reporting.
+- Added four CLI integration tests.
+
+### Concepts Studied
+
+- Component integration.
+- Command-line argument processing.
+- Streaming algorithms.
+- Error propagation.
+- Exit codes.
+- Regression testing.
+- Safe terminal output.
+
+### Validation
+
+Record actual debug and release test results.
+
+### Remaining Lexical Features
+
+- String literals.
+- Escape sequence validation.
+- Character literals.
+- Floating-point literals.
+- Comments.
+- UTF-8 handling.
+- Comprehensive lexer regression testing.

@@ -24,7 +24,7 @@ function(add_cury_cli_test test_name)
 
 endfunction()
 
-# CLI Integration Tests
+# Existing CLI Integration Tests
 
 add_cury_cli_test(cli_version)
 add_cury_cli_test(cli_version_short)
@@ -147,12 +147,88 @@ set_tests_properties(
     LABELS "lexer;keyword;unit"
 )
 
+# ================================================
+# Token CLI Integration Tests
+# ================================================
+
+set(
+    CURY_VARIABLES_FIXTURE
+    "${PROJECT_SOURCE_DIR}/examples/fundamentals/variables.cy"
+)
+
+if(NOT EXISTS "${CURY_VARIABLES_FIXTURE}")
+
+    message(
+        FATAL_ERROR
+        "Missing variables fixture: ${CURY_VARIABLES_FIXTURE}"
+    )
+
+endif()
+
+# Generate invalid source inside the build directory.
+
+set(
+    CURY_INVALID_FIXTURE
+    "${CMAKE_CURRENT_BINARY_DIR}/invalid_source.cy"
+)
+
+file(
+    WRITE
+    "${CURY_INVALID_FIXTURE}"
+    "let value = @\n"
+)
+
+function(add_cury_token_cli_test test_name source_file)
+
+    add_test(
+        NAME ${test_name}
+        COMMAND
+            ${CMAKE_COMMAND}
+            "-DCURY_COMPILER=$<TARGET_FILE:curyc>"
+            "-DTEST_CASE=${test_name}"
+            "-DSOURCE_FILE=${source_file}"
+            -P
+            "${CMAKE_CURRENT_SOURCE_DIR}/integration/cli/token_cli_test.cmake"
+    )
+
+    set_tests_properties(
+        ${test_name}
+        PROPERTIES
+        TIMEOUT 10
+        LABELS "cli;lexer;integration"
+    )
+
+endfunction()
+
+add_cury_token_cli_test(
+    cli_tokens_valid
+    "${CURY_VARIABLES_FIXTURE}"
+)
+
+add_cury_token_cli_test(
+    cli_tokens_missing_argument
+    "${CURY_VARIABLES_FIXTURE}"
+)
+
+add_cury_token_cli_test(
+    cli_tokens_missing_file
+    "${CURY_VARIABLES_FIXTURE}"
+)
+
+add_cury_token_cli_test(
+    cli_tokens_invalid_source
+    "${CURY_INVALID_FIXTURE}"
+)
+
+# ================================================
 # Configuration Summary
+# ================================================
 
 message(STATUS "Cury automated testing enabled")
-message(STATUS "  CLI integration tests: 8")
+message(STATUS "  Original CLI tests: 8")
 message(STATUS "  Source manager tests: 1")
 message(STATUS "  Token system tests: 1")
 message(STATUS "  Lexer foundation tests: 1")
 message(STATUS "  Keyword tests: 1")
-message(STATUS "  Total registered tests: 12")
+message(STATUS "  Token CLI tests: 4")
+message(STATUS "  Total registered tests: 16")
