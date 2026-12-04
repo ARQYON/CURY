@@ -57,6 +57,7 @@ target_include_directories(
 add_library(
     cury_lexer STATIC
     src/lexer/lexer.c
+    src/lexer/keyword.c
 )
 
 target_include_directories(

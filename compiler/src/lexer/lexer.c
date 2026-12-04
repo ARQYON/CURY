@@ -1,4 +1,5 @@
 #include "cury/lexer.h"
+#include "cury/keyword.h"
 
 /* ========================================
  * Lexer Initialization
@@ -96,6 +97,19 @@ static bool lexer_is_digit(char character) {
   return character >= '0' && character <= '9';
 }
 
+static bool lexer_is_alpha(char character) {
+  return (character >= 'a' && character <= 'z') ||
+         (character >= 'A' && character <= 'Z');
+}
+
+static bool lexer_is_identifier_start(char character) {
+  return lexer_is_alpha(character) || character == '_';
+}
+
+static bool lexer_is_identifier_continue(char character) {
+  return lexer_is_identifier_start(character) || lexer_is_digit(character);
+}
+
 static void lexer_skip_whitespace(CuryLexer *lexer) {
   while (!cury_lexer_is_at_end(lexer)) {
     char character = lexer_peek(lexer);
@@ -146,8 +160,18 @@ static CuryToken lexer_scan_integer(CuryLexer *lexer,
   while (!cury_lexer_is_at_end(lexer) && lexer_is_digit(lexer_peek(lexer))) {
     lexer_advance(lexer);
   }
-
   return lexer_make_token(lexer, CURY_TOKEN_INTEGER, start);
+}
+
+static CuryToken lexer_scan_identifier(CuryLexer *lexer,
+                                       CurySourcePosition start) {
+  while (!cury_lexer_is_at_end(lexer) &&
+         lexer_is_identifier_continue(lexer_peek(lexer))) {
+    lexer_advance(lexer);
+  }
+  CuryToken token = lexer_make_token(lexer, CURY_TOKEN_IDENTIFIER, start);
+  token.kind = cury_keyword_lookup(token.lexeme);
+  return token;
 }
 
 /* ========================================
@@ -160,17 +184,23 @@ CuryToken cury_lexer_next_token(CuryLexer *lexer) {
   }
 
   lexer_skip_whitespace(lexer);
-
   CurySourcePosition start = lexer_position(lexer);
-
   if (cury_lexer_is_at_end(lexer)) {
     return lexer_make_token(lexer, CURY_TOKEN_EOF, start);
   }
 
   char character = lexer_advance(lexer);
 
+  /* Integer literals */
+
   if (lexer_is_digit(character)) {
     return lexer_scan_integer(lexer, start);
+  }
+
+  /* Identifiers and reserved keywords */
+
+  if (lexer_is_identifier_start(character)) {
+    return lexer_scan_identifier(lexer, start);
   }
 
   CuryTokenKind kind = CURY_TOKEN_INVALID;
@@ -201,37 +231,28 @@ CuryToken cury_lexer_next_token(CuryLexer *lexer) {
   case '*':
     kind = lexer_match(lexer, '=') ? CURY_TOKEN_STAR_EQUAL : CURY_TOKEN_STAR;
     break;
-
   case '/':
     kind = lexer_match(lexer, '=') ? CURY_TOKEN_SLASH_EQUAL : CURY_TOKEN_SLASH;
     break;
-
   case '%':
     kind =
         lexer_match(lexer, '=') ? CURY_TOKEN_PERCENT_EQUAL : CURY_TOKEN_PERCENT;
     break;
-
     /* Comparison */
-
   case '=':
     kind = lexer_match(lexer, '=') ? CURY_TOKEN_EQUAL_EQUAL : CURY_TOKEN_EQUAL;
     break;
-
   case '!':
     kind = lexer_match(lexer, '=') ? CURY_TOKEN_BANG_EQUAL : CURY_TOKEN_BANG;
     break;
-
   case '<':
     kind = lexer_match(lexer, '=') ? CURY_TOKEN_LESS_EQUAL : CURY_TOKEN_LESS;
     break;
-
   case '>':
     kind =
         lexer_match(lexer, '=') ? CURY_TOKEN_GREATER_EQUAL : CURY_TOKEN_GREATER;
     break;
-
     /* Logical operators */
-
   case '&':
     kind = lexer_match(lexer, '&') ? CURY_TOKEN_AND_AND : CURY_TOKEN_INVALID;
     break;

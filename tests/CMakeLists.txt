@@ -99,7 +99,7 @@ set_tests_properties(
     LABELS "token;unit"
 )
 
-# Lexical Analyzer
+# Lexer Foundation
 
 add_executable(
     test_lexer
@@ -123,6 +123,30 @@ set_tests_properties(
     LABELS "lexer;unit"
 )
 
+# Keywords and Identifiers
+
+add_executable(
+    test_keyword
+    unit/test_keyword.c
+)
+
+target_link_libraries(
+    test_keyword PRIVATE
+    cury_lexer
+)
+
+add_test(
+    NAME lexer_keywords
+    COMMAND $<TARGET_FILE:test_keyword>
+)
+
+set_tests_properties(
+    lexer_keywords
+    PROPERTIES
+    TIMEOUT 10
+    LABELS "lexer;keyword;unit"
+)
+
 # Configuration Summary
 
 message(STATUS "Cury automated testing enabled")
@@ -130,4 +154,5 @@ message(STATUS "  CLI integration tests: 8")
 message(STATUS "  Source manager tests: 1")
 message(STATUS "  Token system tests: 1")
 message(STATUS "  Lexer foundation tests: 1")
-message(STATUS "  Total registered tests: 11")
+message(STATUS "  Keyword tests: 1")
+message(STATUS "  Total registered tests: 12")

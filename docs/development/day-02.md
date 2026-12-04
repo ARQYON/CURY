@@ -85,3 +85,28 @@ Record actual debug and release test results.
 ### Validation
 
 Record actual debug and release test results.
+
+## Milestone 09 - Keywords and Identifiers
+
+### Implementation
+
+- ASCII identifier recognition.
+- Reserved keyword lookup table.
+- Case-sensitive classification.
+- Boolean literal recognition.
+- Maximal munch for identifiers.
+- Keyword and lexer integration tests.
+
+### Concepts Studied
+
+- Static lookup tables.
+- Linear search.
+- Character classification.
+- Length-based filtering.
+- Byte comparison.
+- Lexical grammar.
+- Algorithm selection.
+
+### Validation
+
+Record actual debug and release test results.
