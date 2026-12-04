@@ -1,3 +1,12 @@
+# ================================================
+# CURY COMPILER
+# ARQYON Tech
+# ================================================
+
+# -----------------------------------------------
+# Source Manager Library
+# -----------------------------------------------
+
 add_library(
     cury_source
     STATIC
@@ -10,15 +19,29 @@ target_include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+# -----------------------------------------------
+# Token System Library
+# -----------------------------------------------
+
+add_library(
+    cury_token
+    STATIC
+    src/lexer/token.c
+)
+
+target_include_directories(
+    cury_token
+    PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+# -----------------------------------------------
+# Compiler Executable
+# -----------------------------------------------
+
 add_executable(
     curyc
     src/driver/main.c
-)
-
-target_link_libraries(
-    curyc
-    PRIVATE
-    cury_source
 )
 
 target_include_directories(
@@ -26,6 +49,17 @@ target_include_directories(
     PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+
+target_link_libraries(
+    curyc
+    PRIVATE
+    cury_source
+    cury_token
+)
+
+# -----------------------------------------------
+# Compiler Version
+# -----------------------------------------------
 
 target_compile_definitions(
     curyc
@@ -36,20 +70,39 @@ target_compile_definitions(
     CURY_VERSION_SUFFIX="-dev"
 )
 
-# Strict compiler warnings
-if(MSVC)
-    target_compile_options(
-        curyc PRIVATE
-        /W4
-    )
-elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(
-    cury_source PRIVATE
-    -Wall
-    -Wextra
-    -Wpedantic
-    -Wconversion
-    -Wshadow
-    -Wstrict-prototypes
-)
-endif()
+# -----------------------------------------------
+# Compiler Warning Configuration
+# -----------------------------------------------
+
+function(cury_enable_warnings target)
+
+    if(MSVC)
+
+        target_compile_options(
+            ${target}
+            PRIVATE
+            /W4
+        )
+
+    elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+
+        target_compile_options(
+            ${target}
+            PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+            -Wconversion
+            -Wshadow
+            -Wstrict-prototypes
+        )
+
+    endif()
+
+endfunction()
+
+# Apply warnings to all compiler components.
+
+cury_enable_warnings(cury_source)
+cury_enable_warnings(cury_token)
+cury_enable_warnings(curyc)
