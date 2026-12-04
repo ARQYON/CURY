@@ -1,0 +1,292 @@
+#include "cury/lexer.h"
+
+/* ========================================
+ * Lexer Initialization
+ * ======================================== */
+
+bool cury_lexer_init(CuryLexer *lexer, const CurySource *source) {
+  if (lexer == NULL) {
+    return false;
+  }
+
+  *lexer = (CuryLexer){0};
+
+  if (source == NULL || source->content == NULL) {
+    return false;
+  }
+
+  lexer->source = source;
+  lexer->offset = 0;
+  lexer->line = 1;
+  lexer->column = 1;
+
+  return true;
+}
+
+/* ========================================
+ * End-of-File Detection
+ * ======================================== */
+
+bool cury_lexer_is_at_end(const CuryLexer *lexer) {
+  return lexer == NULL || lexer->source == NULL ||
+         lexer->offset >= lexer->source->length;
+}
+
+/* ========================================
+ * Character Operations
+ * ======================================== */
+
+static char lexer_peek(const CuryLexer *lexer) {
+  if (cury_lexer_is_at_end(lexer)) {
+    return '\0';
+  }
+
+  return lexer->source->content[lexer->offset];
+}
+
+static char lexer_advance(CuryLexer *lexer) {
+  if (cury_lexer_is_at_end(lexer)) {
+    return '\0';
+  }
+
+  char character = lexer_peek(lexer);
+
+  lexer->offset++;
+
+  if (character == '\r') {
+    /*
+     * Treat Windows CRLF as one newline.
+     */
+
+    if (!cury_lexer_is_at_end(lexer) && lexer_peek(lexer) == '\n') {
+      lexer->offset++;
+    }
+
+    lexer->line++;
+    lexer->column = 1;
+  } else if (character == '\n') {
+    lexer->line++;
+    lexer->column = 1;
+  } else {
+    lexer->column++;
+  }
+
+  return character;
+}
+
+static bool lexer_match(CuryLexer *lexer, char expected) {
+  if (cury_lexer_is_at_end(lexer)) {
+    return false;
+  }
+
+  if (lexer_peek(lexer) != expected) {
+    return false;
+  }
+
+  lexer_advance(lexer);
+
+  return true;
+}
+
+/* ========================================
+ * Character Classification
+ * ======================================== */
+
+static bool lexer_is_digit(char character) {
+  return character >= '0' && character <= '9';
+}
+
+static void lexer_skip_whitespace(CuryLexer *lexer) {
+  while (!cury_lexer_is_at_end(lexer)) {
+    char character = lexer_peek(lexer);
+
+    switch (character) {
+    case ' ':
+    case '\t':
+    case '\v':
+    case '\f':
+      lexer_advance(lexer);
+      break;
+
+    default:
+      return;
+    }
+  }
+}
+
+/* ========================================
+ * Source Position
+ * ======================================== */
+
+static CurySourcePosition lexer_position(const CuryLexer *lexer) {
+  return (CurySourcePosition){
+      .offset = lexer->offset, .line = lexer->line, .column = lexer->column};
+}
+
+/* ========================================
+ * Token Construction
+ * ======================================== */
+
+static CuryToken lexer_make_token(const CuryLexer *lexer, CuryTokenKind kind,
+                                  CurySourcePosition start) {
+  return (CuryToken){.kind = kind,
+
+                     .lexeme = {.data = lexer->source->content + start.offset,
+                                .length = lexer->offset - start.offset},
+
+                     .span = {.start = start, .end = lexer_position(lexer)}};
+}
+
+/* ========================================
+ * Integer Recognition
+ * ======================================== */
+
+static CuryToken lexer_scan_integer(CuryLexer *lexer,
+                                    CurySourcePosition start) {
+  while (!cury_lexer_is_at_end(lexer) && lexer_is_digit(lexer_peek(lexer))) {
+    lexer_advance(lexer);
+  }
+
+  return lexer_make_token(lexer, CURY_TOKEN_INTEGER, start);
+}
+
+/* ========================================
+ * Main Token Recognition
+ * ======================================== */
+
+CuryToken cury_lexer_next_token(CuryLexer *lexer) {
+  if (lexer == NULL || lexer->source == NULL) {
+    return (CuryToken){.kind = CURY_TOKEN_INVALID};
+  }
+
+  lexer_skip_whitespace(lexer);
+
+  CurySourcePosition start = lexer_position(lexer);
+
+  if (cury_lexer_is_at_end(lexer)) {
+    return lexer_make_token(lexer, CURY_TOKEN_EOF, start);
+  }
+
+  char character = lexer_advance(lexer);
+
+  if (lexer_is_digit(character)) {
+    return lexer_scan_integer(lexer, start);
+  }
+
+  CuryTokenKind kind = CURY_TOKEN_INVALID;
+
+  switch (character) {
+    /* Newlines */
+
+  case '\n':
+  case '\r':
+    kind = CURY_TOKEN_NEWLINE;
+    break;
+
+    /* Arithmetic and assignment */
+
+  case '+':
+    kind = lexer_match(lexer, '=') ? CURY_TOKEN_PLUS_EQUAL : CURY_TOKEN_PLUS;
+    break;
+
+  case '-':
+    if (lexer_match(lexer, '>')) {
+      kind = CURY_TOKEN_ARROW;
+    } else {
+      kind =
+          lexer_match(lexer, '=') ? CURY_TOKEN_MINUS_EQUAL : CURY_TOKEN_MINUS;
+    }
+    break;
+
+  case '*':
+    kind = lexer_match(lexer, '=') ? CURY_TOKEN_STAR_EQUAL : CURY_TOKEN_STAR;
+    break;
+
+  case '/':
+    kind = lexer_match(lexer, '=') ? CURY_TOKEN_SLASH_EQUAL : CURY_TOKEN_SLASH;
+    break;
+
+  case '%':
+    kind =
+        lexer_match(lexer, '=') ? CURY_TOKEN_PERCENT_EQUAL : CURY_TOKEN_PERCENT;
+    break;
+
+    /* Comparison */
+
+  case '=':
+    kind = lexer_match(lexer, '=') ? CURY_TOKEN_EQUAL_EQUAL : CURY_TOKEN_EQUAL;
+    break;
+
+  case '!':
+    kind = lexer_match(lexer, '=') ? CURY_TOKEN_BANG_EQUAL : CURY_TOKEN_BANG;
+    break;
+
+  case '<':
+    kind = lexer_match(lexer, '=') ? CURY_TOKEN_LESS_EQUAL : CURY_TOKEN_LESS;
+    break;
+
+  case '>':
+    kind =
+        lexer_match(lexer, '=') ? CURY_TOKEN_GREATER_EQUAL : CURY_TOKEN_GREATER;
+    break;
+
+    /* Logical operators */
+
+  case '&':
+    kind = lexer_match(lexer, '&') ? CURY_TOKEN_AND_AND : CURY_TOKEN_INVALID;
+    break;
+
+  case '|':
+    kind = lexer_match(lexer, '|') ? CURY_TOKEN_OR_OR : CURY_TOKEN_INVALID;
+    break;
+
+    /* Delimiters */
+
+  case '(':
+    kind = CURY_TOKEN_LEFT_PAREN;
+    break;
+
+  case ')':
+    kind = CURY_TOKEN_RIGHT_PAREN;
+    break;
+
+  case '{':
+    kind = CURY_TOKEN_LEFT_BRACE;
+    break;
+
+  case '}':
+    kind = CURY_TOKEN_RIGHT_BRACE;
+    break;
+
+  case '[':
+    kind = CURY_TOKEN_LEFT_BRACKET;
+    break;
+
+  case ']':
+    kind = CURY_TOKEN_RIGHT_BRACKET;
+    break;
+
+    /* Punctuation */
+  case ',':
+    kind = CURY_TOKEN_COMMA;
+    break;
+
+  case '.':
+    kind = CURY_TOKEN_DOT;
+    break;
+
+  case ':':
+    kind = CURY_TOKEN_COLON;
+    break;
+
+  case ';':
+    kind = CURY_TOKEN_SEMICOLON;
+    break;
+
+  default:
+    kind = CURY_TOKEN_INVALID;
+    break;
+  }
+
+  return lexer_make_token(lexer, kind, start);
+}

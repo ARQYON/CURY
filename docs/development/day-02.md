@@ -31,3 +31,57 @@ Source manager implementation.
 ## Test Results
 
 Record actual test results after validation.
+
+## Milestone 07 - Token System
+
+### Implementation
+
+- Token kind enumeration.
+- Non-owning string views.
+- Source positions and spans.
+- Token classification functions.
+- Token name resolution.
+- Automated token tests.
+
+### Concepts Studied
+
+- Enumerations.
+- Structures.
+- Pointer arithmetic.
+- Borrowed memory.
+- Zero-copy design.
+- Byte comparison.
+- Constant-time classification.
+
+### Validation
+
+Record actual debug and release test results.
+
+## Milestone 08 - Lexer Foundation
+
+### Implementation
+
+- Lexer initialization
+- Character lookahead
+- Character advancement
+- Integer recognition
+- Operator recognition
+- Delimiter recognition
+- Source position tracking
+- CRLF handling
+- Zero-copy token construction
+- Automated lexer testing
+
+### Concepts Studied
+
+- Lexical analysis
+- Single-pass algorithms
+- Maximal munch
+- Lookahead
+- Bounds checking
+- State management
+- Borrowed memory
+
+### Validation
+
+Record actual debug and release test results.
