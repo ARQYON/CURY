@@ -247,6 +247,58 @@ set_tests_properties(
 )
 
 # ================================================
+# Numeric Literal Tests
+# ================================================
+
+add_executable(
+    test_lexer_number
+    unit/test_lexer_number.c
+)
+
+target_link_libraries(
+    test_lexer_number PRIVATE
+    cury_lexer
+)
+
+add_test(
+    NAME lexer_numbers
+    COMMAND $<TARGET_FILE:test_lexer_number>
+)
+
+set_tests_properties(
+    lexer_numbers
+    PROPERTIES
+    TIMEOUT 10
+    LABELS "lexer;number;unit"
+)
+
+# ================================================
+# Character Literal Tests
+# ================================================
+
+add_executable(
+    test_lexer_character
+    unit/test_lexer_character.c
+)
+
+target_link_libraries(
+    test_lexer_character PRIVATE
+    cury_lexer
+)
+
+add_test(
+    NAME lexer_characters
+    COMMAND $<TARGET_FILE:test_lexer_character>
+)
+
+set_tests_properties(
+    lexer_characters
+    PROPERTIES
+    TIMEOUT 10
+    LABELS "lexer;character;unit"
+)
+
+# ================================================
 # Configuration Summary
 # ================================================
 
@@ -258,4 +310,6 @@ message(STATUS "  Lexer foundation tests: 1")
 message(STATUS "  Keyword tests: 1")
 message(STATUS "  Token CLI tests: 4")
 message(STATUS "  String literal tests: 1")
-message(STATUS "  Total registered tests: 17")
+message(STATUS "  Numeric literal tests: 1")
+message(STATUS "  Character literal tests: 1")
+message(STATUS "  Total registered tests: 19")

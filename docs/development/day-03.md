@@ -32,6 +32,36 @@ Cury programming language.
 - Debug validation: Pending.
 - Release validation: Pending.
 
+## Milestone 12 - Numeric and Character Literals
+
+### Implementation
+
+- Bounded character lookahead.
+- Floating-point literal recognition.
+- Scientific notation recognition.
+- Malformed exponent detection.
+- ASCII character literal recognition.
+- Character escape validation.
+- Character literal length validation.
+- Lexical error recovery.
+
+### Concepts Studied
+
+- Maximal munch.
+- Numeric lexical grammar.
+- Multi-character lookahead.
+- Token boundary detection.
+- Character validation.
+- Separation of compiler responsibilities.
+
+### Testing
+
+- Added 19 numeric test scenarios.
+- Added 23 character test scenarios.
+- Increased registered CTest tests from 17 to 19.
+- Debug validation: Pending.
+- Release validation: Pending.
+
 ### Next Milestone
 
-Floating-point and character literal recognition.
+Single-line and multiline comment recognition.

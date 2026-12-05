@@ -95,3 +95,65 @@ quotation mark, backslash, raw newline, or null byte.
 - Multiline strings are not supported.
 - String interpolation is not supported.
 - Runtime string representation is not implemented.
+
+## Numeric Literals
+
+### Grammar
+
+    digit = '0' ... '9'
+
+    integer_literal = digit { digit }
+
+    fraction = '.' digit { digit }
+
+    exponent = ('e' | 'E') ['+' | '-'] digit { digit }
+
+    float_literal =
+        integer_literal fraction [exponent]
+        | integer_literal exponent
+
+### Rules
+
+- Decimal integer literals are supported.
+- Decimal floating-point literals are supported.
+- Scientific notation is supported.
+- Exponents must contain at least one digit.
+- Decimal points require digits on both sides.
+- Leading signs are separate operator tokens.
+- Malformed exponents produce invalid tokens.
+- Numeric values are not converted during lexing.
+
+### Limitations
+
+- Hexadecimal literals are not supported.
+- Binary literals are not supported.
+- Octal literals are not supported.
+- Numeric separators are not supported.
+- Numeric suffixes are not supported.
+- Numeric overflow checking is deferred.
+
+
+## Character Literals
+
+Character literals are enclosed in single quotation marks.
+
+### Rules
+
+- Exactly one printable ASCII character or supported
+  escape sequence is required.
+- Empty character literals are invalid.
+- Multiple characters are invalid.
+- Raw newlines are prohibited.
+- Embedded null bytes are prohibited.
+- Unicode character literals are not yet supported.
+- Escape sequences are validated but not decoded.
+
+### Supported Escapes
+
+    \n
+    \r
+    \t
+    \0
+    \\
+    \"
+    \'

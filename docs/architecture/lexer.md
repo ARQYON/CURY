@@ -63,10 +63,6 @@ Additional lexer state memory: O(1)
 - No Unicode-aware columns.
 - No compiler CLI integration.
 
-## Next Milestone
-
-Keyword and identifier recognition.
-
 ## String Literal Recognition
 
 The lexer recognizes double-quoted string literals using
@@ -80,3 +76,22 @@ and performs no additional dynamic memory allocation.
 
 Malformed strings recover at a closing quotation mark,
 a raw newline, or the end of the source buffer.
+
+## Numeric and Character Recognition
+
+The lexer supports decimal integer literals,
+floating-point literals, scientific notation,
+and ASCII character literals.
+
+Numeric recognition uses bounded lookahead to
+distinguish fractional components from punctuation.
+
+Character recognition validates literal length
+and escape sequences.
+
+Both scanners preserve zero-copy token representation
+and require no additional dynamic memory allocation.
+
+Numeric conversion, character decoding, overflow
+checking, and type resolution are deferred to later
+compiler stages.
