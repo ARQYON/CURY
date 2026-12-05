@@ -221,6 +221,32 @@ add_cury_token_cli_test(
 )
 
 # ================================================
+# String Literal Tests
+# ================================================
+
+add_executable(
+    test_lexer_string
+    unit/test_lexer_string.c
+)
+
+target_link_libraries(
+    test_lexer_string PRIVATE
+    cury_lexer
+)
+
+add_test(
+    NAME lexer_strings
+    COMMAND $<TARGET_FILE:test_lexer_string>
+)
+
+set_tests_properties(
+    lexer_strings
+    PROPERTIES
+    TIMEOUT 10
+    LABELS "lexer;string;unit"
+)
+
+# ================================================
 # Configuration Summary
 # ================================================
 
@@ -231,4 +257,5 @@ message(STATUS "  Token system tests: 1")
 message(STATUS "  Lexer foundation tests: 1")
 message(STATUS "  Keyword tests: 1")
 message(STATUS "  Token CLI tests: 4")
-message(STATUS "  Total registered tests: 16")
+message(STATUS "  String literal tests: 1")
+message(STATUS "  Total registered tests: 17")

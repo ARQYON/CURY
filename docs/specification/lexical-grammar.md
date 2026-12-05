@@ -62,3 +62,36 @@ classification.
 - No character literals.
 - No comments.
 - No complete syntax validation.
+
+## String Literals
+
+String literals are enclosed in double quotation marks.
+
+### Grammar
+
+    string_literal = '"' { string_character | escape_sequence } '"'
+
+    escape_sequence = '\' ('n' | 'r' | 't' | '\' | '"' | '0')
+
+A string character is a source byte other than a double
+quotation mark, backslash, raw newline, or null byte.
+
+### Rules
+
+- Empty strings are permitted.
+- Escape sequences must be valid.
+- Raw newlines are prohibited.
+- Embedded null bytes are prohibited.
+- Unterminated strings produce invalid tokens.
+- Invalid escape sequences produce invalid tokens.
+- Token lexemes include the surrounding quotation marks.
+- String tokens reference the original source buffer.
+- Escape sequences are validated but not decoded.
+
+### Current Limitations
+
+- Unicode escape sequences are not supported.
+- Raw strings are not supported.
+- Multiline strings are not supported.
+- String interpolation is not supported.
+- Runtime string representation is not implemented.

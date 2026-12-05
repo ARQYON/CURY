@@ -178,6 +178,73 @@ static CuryToken lexer_scan_identifier(CuryLexer *lexer,
  * Main Token Recognition
  * ======================================== */
 
+static bool lexer_is_valid_escape(char character) {
+  switch (character) {
+  case 'n':
+  case 'r':
+  case 't':
+  case '\\':
+  case '"':
+  case '0':
+    return true;
+
+  default:
+    return false;
+  }
+}
+static CuryToken lexer_scan_string(CuryLexer *lexer, CurySourcePosition start) {
+  bool valid = true;
+
+  while (!cury_lexer_is_at_end(lexer)) {
+    char character = lexer_peek(lexer);
+
+    /*
+     * A closing quotation mark completes
+     * the string literal.
+     */
+    if (character == '"') {
+      lexer_advance(lexer);
+
+      return lexer_make_token(
+          lexer, valid ? CURY_TOKEN_STRING : CURY_TOKEN_INVALID, start);
+    }
+
+    /*
+     * Raw newlines are not permitted inside
+     * ordinary string literals.
+     */
+    if (character == '\n' || character == '\r') {
+      return lexer_make_token(lexer, CURY_TOKEN_INVALID, start);
+    }
+
+    /* Validate escape sequences. */
+    if (character == '\\') {
+      lexer_advance(lexer);
+      if (cury_lexer_is_at_end(lexer)) {
+        break;
+      }
+      char escaped = lexer_peek(lexer);
+      if (escaped == '\n' || escaped == '\r') {
+        return lexer_make_token(lexer, CURY_TOKEN_INVALID, start);
+      }
+      if (!lexer_is_valid_escape(escaped)) {
+        valid = false;
+      }
+      lexer_advance(lexer);
+      continue;
+    }
+    /* Reject embedded null bytes. */
+    if (character == '\0') {
+      valid = false;
+    }
+    lexer_advance(lexer);
+  }
+
+  /*
+   * End of source reached before a closing quote.
+   */
+  return lexer_make_token(lexer, CURY_TOKEN_INVALID, start);
+}
 CuryToken cury_lexer_next_token(CuryLexer *lexer) {
   if (lexer == NULL || lexer->source == NULL) {
     return (CuryToken){.kind = CURY_TOKEN_INVALID};
@@ -207,14 +274,13 @@ CuryToken cury_lexer_next_token(CuryLexer *lexer) {
 
   switch (character) {
     /* Newlines */
-
+  case '"':
+    return lexer_scan_string(lexer, start);
   case '\n':
   case '\r':
     kind = CURY_TOKEN_NEWLINE;
     break;
-
     /* Arithmetic and assignment */
-
   case '+':
     kind = lexer_match(lexer, '=') ? CURY_TOKEN_PLUS_EQUAL : CURY_TOKEN_PLUS;
     break;

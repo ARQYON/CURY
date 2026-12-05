@@ -66,3 +66,17 @@ Additional lexer state memory: O(1)
 ## Next Milestone
 
 Keyword and identifier recognition.
+
+## String Literal Recognition
+
+The lexer recognizes double-quoted string literals using
+a single-pass scanning algorithm.
+
+Escape sequences are validated during lexical analysis.
+Invalid strings produce CURY_TOKEN_INVALID.
+
+The scanner preserves the zero-copy token architecture
+and performs no additional dynamic memory allocation.
+
+Malformed strings recover at a closing quotation mark,
+a raw newline, or the end of the source buffer.
