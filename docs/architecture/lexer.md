@@ -95,3 +95,19 @@ and require no additional dynamic memory allocation.
 Numeric conversion, character decoding, overflow
 checking, and type resolution are deferred to later
 compiler stages.
+
+## Structured Lexical Diagnostics
+
+The lexer records a structured diagnostic whenever
+an invalid token is produced during normal scanning.
+
+Diagnostics contain stable error codes, severity,
+and source spans.
+
+The compiler driver retrieves and prints diagnostics
+without changing the token representation.
+
+Diagnostic state is reset before each token request.
+
+The diagnostic system requires constant additional
+memory and no dynamic allocation.

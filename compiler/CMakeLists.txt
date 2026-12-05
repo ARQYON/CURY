@@ -60,6 +60,25 @@ add_library(
     src/lexer/keyword.c
 )
 
+# Diagnostic System
+
+add_library(
+    cury_diagnostic STATIC
+    src/diagnostics/diagnostic.c
+)
+
+target_include_directories(
+    cury_diagnostic PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(
+    cury_diagnostic PUBLIC
+    cury_token
+)
+
+cury_enable_warnings(cury_diagnostic)
+
 target_include_directories(
     cury_lexer PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -69,6 +88,7 @@ target_link_libraries(
     cury_lexer PUBLIC
     cury_source
     cury_token
+    cury_diagnostic
 )
 
 # Compiler Executable

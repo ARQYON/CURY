@@ -299,6 +299,33 @@ set_tests_properties(
 )
 
 # ================================================
+# Structured Diagnostic Tests
+# ================================================
+
+add_executable(
+    test_diagnostic
+    unit/test_diagnostic.c
+)
+
+target_link_libraries(
+    test_diagnostic PRIVATE
+    cury_lexer
+    cury_diagnostic
+)
+
+add_test(
+    NAME lexer_diagnostics
+    COMMAND $<TARGET_FILE:test_diagnostic>
+)
+
+set_tests_properties(
+    lexer_diagnostics
+    PROPERTIES
+    TIMEOUT 10
+    LABELS "lexer;diagnostic;unit"
+)
+
+# ================================================
 # Configuration Summary
 # ================================================
 
@@ -312,4 +339,6 @@ message(STATUS "  Token CLI tests: 4")
 message(STATUS "  String literal tests: 1")
 message(STATUS "  Numeric literal tests: 1")
 message(STATUS "  Character literal tests: 1")
-message(STATUS "  Total registered tests: 19")
+message(STATUS "  Comment recognition tests: 1")
+message(STATUS "  Structured diagnostic tests: 1")
+message(STATUS "  Total registered tests: 21")

@@ -62,6 +62,36 @@ Cury programming language.
 - Debug validation: Pending.
 - Release validation: Pending.
 
+## Milestone 14 - Structured Lexical Diagnostics
+
+### Implementation
+
+- Independent diagnostic library.
+- Diagnostic severity levels.
+- Ten lexical diagnostic codes.
+- Source span integration.
+- Structured CLI error reporting.
+- Diagnostic state management.
+- Error recovery preservation.
+- Diagnostic formatting tests.
+
+### Concepts Studied
+
+- Compiler diagnostic architecture.
+- Stable error identifiers.
+- Separation of responsibilities.
+- Borrowed diagnostic references.
+- Error state management.
+- Structured error reporting.
+
+### Testing
+
+- Added 15 diagnostic testing scenarios.
+- Increased registered CTest tests from 20 to 21.
+- Updated CLI error reporting regression test.
+- Debug validation: Pending.
+- Release validation: Pending.
+
 ### Next Milestone
 
-Single-line and multiline comment recognition.
+Comprehensive lexer regression and boundary testing.

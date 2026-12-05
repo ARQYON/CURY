@@ -37,7 +37,7 @@ elseif(TEST_CASE STREQUAL "cli_tokens_invalid_source")
     set(arguments --tokens "${SOURCE_FILE}")
     set(expected_exit 1)
     set(expected_output "Lexical errors: 1")
-    set(expected_error "error: invalid token")
+    set(expected_error "error[E1001]: unexpected character")
 
 else()
 
